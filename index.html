@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Parallel Task Timer</title>
+    <meta name="description" content="Track multiple tasks simultaneously with Pomodoro and Stopwatch modes.">
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <div class="logo-icon"><i class="fa-solid fa-layer-group"></i></div>
+                <span>Parallel</span>
+            </div>
+            <nav>
+                <a href="#" class="nav-link active" data-page="timers">
+                    <i class="fa-solid fa-clock"></i> <span>Timers</span>
+                </a>
+                <a href="#" class="nav-link" data-page="stats">
+                    <i class="fa-solid fa-chart-simple"></i> <span>Stats</span>
+                </a>
+                <a href="#" class="nav-link" data-page="settings">
+                    <i class="fa-solid fa-gear"></i> <span>Settings</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="shortcut-hint">
+                    <kbd>Ctrl</kbd> + <kbd>K</kbd> New Task
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Timers Page -->
+            <div id="page-timers" class="page active-page">
+                <header>
+                    <div>
+                        <h1>Timers</h1>
+                        <p class="header-subtitle">Track your tasks in parallel</p>
+                    </div>
+                    <button id="add-task-btn" class="primary-btn">
+                        <i class="fa-solid fa-plus"></i> New Task
+                    </button>
+                </header>
+                <div class="timers-grid" id="timers-grid">
+                    <!-- Timer cards injected by JS -->
+                </div>
+            </div>
+
+            <!-- Stats Page -->
+            <div id="page-stats" class="page">
+                <header>
+                    <div>
+                        <h1>Stats</h1>
+                        <p class="header-subtitle">Your productivity insights</p>
+                    </div>
+                </header>
+                <div class="stats-container" id="stats-container">
+                    <!-- Stats injected by JS -->
+                </div>
+            </div>
+
+            <!-- Settings Page -->
+            <div id="page-settings" class="page">
+                <header>
+                    <div>
+                        <h1>Settings</h1>
+                        <p class="header-subtitle">Customize your experience</p>
+                    </div>
+                </header>
+                <div class="settings-container">
+                    <div class="setting-card">
+                        <div class="setting-info">
+                            <h3>AFK Timeout</h3>
+                            <p>Pause timers after this many minutes of inactivity</p>
+                        </div>
+                        <div class="setting-control">
+                            <select id="afk-timeout-select">
+                                <option value="5">5 minutes</option>
+                                <option value="10" selected>10 minutes</option>
+                                <option value="15">15 minutes</option>
+                                <option value="30">30 minutes</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="setting-card">
+                        <div class="setting-info">
+                            <h3>Pomodoro Duration</h3>
+                            <p>Default duration for Pomodoro timers</p>
+                        </div>
+                        <div class="setting-control">
+                            <select id="pomodoro-duration-select">
+                                <option value="15">15 minutes</option>
+                                <option value="25" selected>25 minutes</option>
+                                <option value="30">30 minutes</option>
+                                <option value="45">45 minutes</option>
+                                <option value="60">60 minutes</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="setting-card">
+                        <div class="setting-info">
+                            <h3>Clear All Data</h3>
+                            <p>Delete all tasks, stats, and settings permanently</p>
+                        </div>
+                        <div class="setting-control">
+                            <button id="clear-all-btn" class="danger-btn">Clear All</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add Task Modal -->
+    <div id="add-task-modal" class="modal hidden">
+        <div class="modal-overlay"></div>
+        <div class="modal-content">
+            <h2>Create New Task</h2>
+            <div class="form-group">
+                <label for="task-name">Task Name</label>
+                <input type="text" id="task-name" placeholder="e.g. Studying React" autocomplete="off">
+            </div>
+            <div class="form-group">
+                <label>Timer Mode</label>
+                <div class="mode-selector">
+                    <label class="mode-option">
+                        <input type="radio" name="timer-mode" value="stopwatch" checked>
+                        <div class="mode-card">
+                            <i class="fa-solid fa-stopwatch"></i>
+                            <span>Stopwatch</span>
+                            <small>Counts up</small>
+                        </div>
+                    </label>
+                    <label class="mode-option">
+                        <input type="radio" name="timer-mode" value="pomodoro">
+                        <div class="mode-card">
+                            <i class="fa-solid fa-hourglass-half"></i>
+                            <span>Pomodoro</span>
+                            <small>25m countdown</small>
+                        </div>
+                    </label>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button id="cancel-add-btn" class="secondary-btn">Cancel</button>
+                <button id="confirm-add-btn" class="primary-btn">Create Task</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- AFK Modal -->
+    <div id="afk-modal" class="modal hidden">
+        <div class="modal-overlay"></div>
+        <div class="modal-content afk-content">
+            <div class="afk-icon"><i class="fa-solid fa-mug-hot"></i></div>
+            <h2>Are you still there?</h2>
+            <p>No activity detected. Your timers have been paused automatically.</p>
+            <div class="modal-actions center">
+                <button id="keep-time-btn" class="primary-btn">Keep Time & Resume</button>
+                <button id="discard-time-btn" class="danger-btn">Discard Idle Time</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
